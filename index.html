@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JMobile MQTT Test Checklist</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a self-study test manual an engineer follows at the panel
+   IDEA a factory acceptance test binder: a start-here section, an index of every option, then one sheet per test
+   PICTURE the live result strip in the header; each test sheet is the working object below
+   COLOUR Corvina design system: #FCFCFC ground, #222D38 ink, #0A8DBC blue, #F7931E orange; green/red for pass/fail
+   TYPE Roboto + Roboto Mono, square corners, no shadows
+   LAYOUT dark header with run details and the strip; sticky bar with views; one column of sheets; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#FCFCFC,#11171d);--ink:light-dark(#222D38,#e6ecf1);--mute:light-dark(#5b6875,#9aa7b3);--line:light-dark(#dfe4e8,#2a3540);--panel:light-dark(#ffffff,#18212a);--blue:#0A8DBC;--blue2:light-dark(#e6f4f9,#0f2c38);--org:#F7931E;--org2:light-dark(#fff3e3,#33240f);--pass:light-dark(#21894f,#3fbf78);--fail:light-dark(#cf3a2f,#f0645a);--skip:light-dark(#8a96a1,#6f7c88)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Roboto,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,3.5vw,48px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:#222D38;color:#fff}
+.top .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(24px,4vw,56px);align-items:start}
+h1{font-size:clamp(30px,4vw,44px);line-height:1.05;letter-spacing:-.02em;margin:0 0 10px;text-wrap:balance}
+.top p{margin:0 0 18px;color:#c9d3dc;max-width:60ch}
+.meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px}
+.meta label{display:block;font-size:13px;color:#aab6c1}
+.meta input{width:100%;font:16px Roboto,sans-serif;padding:9px 10px;border:1px solid #46525e;background:#1a232c;color:#fff;border-radius:0}
+input:focus,textarea:focus,button:focus-visible,summary:focus-visible{outline:2px solid var(--org);outline-offset:1px}
+.score{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.big{font-size:clamp(48px,7vw,72px);font-weight:700;line-height:1;letter-spacing:-.02em}
+.big small{font-size:.38em;font-weight:400;color:#aab6c1}
+.counts{display:flex;gap:16px;flex-wrap:wrap;font-size:15px}
+.counts b{font-size:20px;margin-right:4px}
+.k{display:inline-block;width:10px;height:10px;margin-right:6px}
+.strip{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}
+.cell{height:40px;border:0;border-radius:0;font:500 13px "Roboto Mono",monospace;color:#222D38;cursor:pointer;padding:0}
+.cell[data-s=none]{background:#33404c;color:#c9d3dc}
+.cell[data-s=pass]{background:#3fbf78}
+.cell[data-s=fail]{background:#f0645a;color:#fff}
+.cell[data-s=skip]{background:#8a96a1}
+.cell:hover{outline:2px solid #fff;outline-offset:-2px}
+.legend{margin-top:10px;font-size:13px;color:#aab6c1}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding-block:0}
+.bar .wrap{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:10px 0}
+.chip,.act{font:500 14px Roboto,sans-serif;min-height:40px;padding:0 14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:0;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.vw[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.sep{width:1px;height:28px;background:var(--line);margin:0 4px}
+.sp{flex:1}
+.act.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+.act.warn{border-color:var(--fail);color:var(--fail)}
+code{font:14px "Roboto Mono",monospace;background:var(--blue2);padding:1px 5px;overflow-wrap:anywhere}
+pre{background:#222D38;color:#e6ecf1;padding:12px 14px;margin:6px 0 10px;overflow-x:auto;font:14px/1.5 "Roboto Mono",monospace}
+pre code{background:none;padding:0;color:inherit}
+.cp{font:500 13px Roboto,sans-serif;border:1px solid var(--blue);background:none;color:var(--blue);padding:4px 10px;cursor:pointer;border-radius:0}
+h2{font-size:26px;line-height:1.15;margin:0 0 6px;letter-spacing:-.01em}
+h3{font-size:18px;margin:18px 0 6px}
+.lead{max-width:75ch;font-size:17px;margin:0 0 18px}
+.sec{margin-bottom:40px}
+.flow{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1.2fr) auto minmax(0,1fr);align-items:stretch;gap:10px;margin:10px 0 8px}
+.node{border:2px solid var(--ink);padding:14px;background:var(--panel)}
+.node b{display:block;font-size:18px}
+.node span{font-size:14px;color:var(--mute)}
+.node.br{border-color:var(--blue);background:var(--blue2)}
+.arr{align-self:center;font-size:14px;color:var(--mute);text-align:center;line-height:1.3}
+.arr strong{display:block;font-size:26px;color:var(--blue)}
+table.tb{width:100%;border-collapse:collapse;font-size:15px}
+.tb th{text-align:left;font-size:13px;color:var(--mute);font-weight:500;border-bottom:2px solid var(--ink);padding:8px 12px 8px 0}
+.tb td{border-bottom:1px solid var(--line);padding:9px 12px 9px 0;vertical-align:top}
+.tb td:first-child{font-weight:500}
+.scroll{overflow-x:auto}
+.steps{padding-left:22px;margin:6px 0}
+.steps li{margin:6px 0}
+.note{border-left:4px solid var(--org);background:var(--org2);padding:10px 14px;margin:12px 0}
+.find{border:1px solid var(--line);background:var(--panel);padding:16px 18px;margin-bottom:28px}
+.find h3{margin:0 0 8px}
+.find ul{margin:0 0 10px;padding-left:20px}
+.find li{margin:5px 0}
+.bug{color:var(--fail);font-weight:700}
+.mg{margin-bottom:30px}
+.mtab td:first-child{font-weight:700;width:15%}
+.mtab td:last-child{width:9%}
+.jump{font:500 13px "Roboto Mono",monospace;border:1px solid var(--blue);background:none;color:var(--blue);padding:3px 6px;margin:0 4px 4px 0;cursor:pointer;border-radius:0}
+.jump[data-s=pass]{background:var(--pass);border-color:var(--pass);color:#fff}
+.jump[data-s=fail]{background:var(--fail);border-color:var(--fail);color:#fff}
+.phase{margin:34px 0 4px}
+.phase+p{margin:0 0 12px;color:var(--mute)}
+.t{border:1px solid var(--line);background:var(--panel);margin-bottom:14px}
+.t[hidden]{display:none}
+.th{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 16px;align-items:start;padding:14px 16px}
+.id{font:500 15px "Roboto Mono",monospace;color:#fff;background:var(--blue);padding:4px 8px}
+.nm{font-weight:700;font-size:18px;line-height:1.25}
+.fo{color:var(--mute);margin-top:2px}
+.tag{display:inline-block;font-size:13px;color:#7a4300;background:#fde9cf;padding:1px 7px;margin-left:6px;vertical-align:2px}
+.res{display:flex;gap:4px}
+.res button{width:58px;height:44px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 14px Roboto,sans-serif;border-radius:0;cursor:pointer}
+.res button[aria-pressed=true][data-v=pass]{background:var(--pass);border-color:var(--pass);color:#fff}
+.res button[aria-pressed=true][data-v=fail]{background:var(--fail);border-color:var(--fail);color:#fff}
+.res button[aria-pressed=true][data-v=skip]{background:var(--skip);border-color:var(--skip);color:#fff}
+details.g{border-top:1px solid var(--line)}
+details.g>summary{cursor:pointer;padding:10px 16px;font-weight:500;color:var(--blue);list-style:none}
+details.g>summary::-webkit-details-marker{display:none}
+details.g>summary::before{content:"▸ ";}
+details.g[open]>summary::before{content:"▾ ";}
+.gb{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:8px 28px;padding:4px 16px 16px}
+.gb h4{font-size:13px;font-weight:500;color:var(--mute);margin:12px 0 4px;text-transform:none}
+.gb p{margin:0 0 6px}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opts span{border:1px solid var(--blue);color:var(--ink);padding:2px 8px;font-size:14px}
+.where{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 10px;margin:4px 0}
+.where b{font-size:13px;font-weight:500;background:#222D38;color:#fff;padding:2px 8px;align-self:start;white-space:nowrap}
+.exp{border-left:4px solid var(--pass);background:light-dark(#eaf6ef,#11291c);padding:8px 12px;margin-top:10px}
+.rest{border-left:4px solid var(--skip);padding:6px 12px;margin-top:10px;font-size:15px}
+.obs{border-left:4px solid var(--blue);background:var(--blue2);padding:8px 12px;margin:0 16px 10px;font-size:15px}
+.obs.bad{border-color:var(--fail)}
+.foot{padding:0 16px 14px}
+textarea{width:100%;min-height:44px;font:15px/1.4 Roboto,sans-serif;padding:9px 10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:0;resize:vertical}
+.when{font-size:13px;color:var(--mute);margin-top:4px}
+footer{border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
+footer a{color:var(--blue)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#222D38;color:#fff;padding:10px 16px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+@media(max-width:900px){.top .wrap{grid-template-columns:minmax(0,1fr)}.gb{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.th{grid-template-columns:auto minmax(0,1fr)}.res{grid-column:1/-1}.res button{flex:1}.strip{grid-template-columns:repeat(7,minmax(0,1fr))}.flow{grid-template-columns:minmax(0,1fr)}.arr strong{transform:rotate(90deg)}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:block;border:0;padding:3px 0;width:auto!important}.stack td::before{content:attr(data-l);display:block;font-size:13px;font-weight:400;color:var(--mute)}.sep{display:none}}
+@media(max-width:420px){.meta{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<header class="band top">
+ <div class="wrap">
+  <div>
+   <h1>JMobile MQTT test checklist</h1>
+   <p>A self-study course for the MQTT Interface in JMobile Studio. Start with “Start here”, use the Option map as your reference, then work through the tests with the HMI, MQTTX and Mosquitto. Results stay in this browser.</p>
+   <div class="meta">
+    <div><label for="m-tester">Tester</label><input id="m-tester" data-m="tester"></div>
+    <div><label for="m-date">Date</label><input id="m-date" data-m="date"></div>
+    <div><label for="m-hmi">HMI model / BSP</label><input id="m-hmi" data-m="hmi" placeholder="e.g. eSMART07M"></div>
+    <div><label for="m-jm">JMobile / HMIServer version</label><input id="m-jm" data-m="jm" placeholder="e.g. 4.99 build 8239"></div>
+    <div><label for="m-ip">Broker PC IP</label><input id="m-ip" data-m="ip" placeholder="e.g. 10.8.32.133"></div>
+    <div><label for="m-cid">Client ID</label><input id="m-cid" data-m="cid" value="hmi01"></div>
+   </div>
+  </div>
+  <div>
+   <div class="score"><div class="big" id="done">0<small id="of"> / 0 done</small></div>
+    <div class="counts">
+     <span><i class="k" style="background:#3fbf78"></i><b id="c-pass">0</b>passed</span>
+     <span><i class="k" style="background:#f0645a"></i><b id="c-fail">0</b>failed</span>
+     <span><i class="k" style="background:#8a96a1"></i><b id="c-skip">0</b>skipped</span>
+    </div>
+   </div>
+   <div class="strip" id="strip" aria-label="Result of every test; click one to open it"></div>
+   <div class="legend">Each square is one test. Click a square to open it.</div>
+  </div>
+ </div>
+</header>
+
+<div class="bar band">
+ <div class="wrap">
+  <button class="chip vw" data-v="start" aria-pressed="false">Start here</button>
+  <button class="chip vw" data-v="map" aria-pressed="false">Option map</button>
+  <button class="chip vw" data-v="tests" aria-pressed="true">Tests</button>
+  <span class="sep"></span>
+  <button class="chip fl" data-f="all" aria-pressed="true">All</button>
+  <button class="chip fl" data-f="none" aria-pressed="false">Not run</button>
+  <button class="chip fl" data-f="fail" aria-pressed="false">Failed</button>
+  <button class="chip fl" data-f="pass" aria-pressed="false">Passed</button>
+  <button class="chip fl" id="expand">Open all</button>
+  <span class="sp"></span>
+  <button class="act pri" id="copy">Copy report</button>
+  <button class="act warn" id="reset">Reset all</button>
+ </div>
+</div>
+
+<main class="band">
+ <div class="wrap">
+
+<!-- ================= START HERE ================= -->
+<div id="v-start" hidden>
+ <div class="sec">
+  <h2>How the lab fits together</h2>
+  <p class="lead">MQTT has no direct link between devices. Every device is a <b>client</b> that connects to a <b>broker</b>. A client <b>publishes</b> messages to a <b>topic</b> (a name like <code>myaccount/MQTT_Test/data/Setpoint</code>), and the broker forwards each message to every client that <b>subscribed</b> to that topic.</p>
+  <div class="flow">
+   <div class="node"><b>HMI (client)</b><span>Runs your JMobile project. Publishes tag values, Birth, Will and alarms. Receives remote writes.</span></div>
+   <div class="arr"><strong>→</strong>connects to<br>PC IP :1884</div>
+   <div class="node br"><b>Mosquitto (broker)</b><span>Runs on your PC in a PowerShell window. Passes every message on and prints a log line for each one.</span></div>
+   <div class="arr"><strong>←</strong>connects to<br>127.0.0.1 :1884</div>
+   <div class="node"><b>MQTTX (client)</b><span>Your eyes and hands: subscribes to <code>#</code> to see everything, and publishes test messages.</span></div>
+  </div>
+  <p>A test is checked in up to three places: what <b>MQTTX</b> receives, what the <b>Mosquitto log</b> says, and what the <b>HMI diagnostics page</b> shows.</p>
+ </div>
+
+ <div class="sec">
+  <h2>Your four windows</h2>
+  <div class="scroll"><table class="tb stack"><thead><tr><th>Window</th><th>What you do there</th></tr></thead><tbody>
+   <tr><td data-l="Window">JMobile Studio</td><td data-l="What you do there">Change MQTT settings (Project View → Config → Interfaces → double-click MQTT) and download the project to the HMI.</td></tr>
+   <tr><td data-l="Window">HMI (via TigerVNC)</td><td data-l="What you do there">Tap ON/OFF, change SP and Temp, read Status, counters and Last error.</td></tr>
+   <tr><td data-l="Window">Mosquitto window</td><td data-l="What you do there">An Administrator PowerShell running Mosquitto with <code>-v</code>. Shows every connect, publish, subscribe and ping. Keep it open; Ctrl+C stops the broker, ↑ then Enter starts it again.</td></tr>
+   <tr><td data-l="Window">MQTTX</td><td data-l="What you do there">Watch all messages (subscription <code>#</code>) and publish test messages to the HMI.</td></tr>
+  </tbody></table></div>
+ </div>
+
+ <div class="sec">
+  <h2>One-time lab setup</h2>
+  <p class="lead">Run these in <b>PowerShell as Administrator</b> (right-click PowerShell → Run as administrator; the title must start with “Administrator:”). Port 1883 is already used on this PC by a Docker Mosquitto in WSL, so the lab broker uses <b>1884</b>.</p>
+  <ol class="steps">
+   <li>Stop the Mosquitto Windows service and keep it from starting at boot:<pre><code>Stop-Service mosquitto
+Set-Service mosquitto -StartupType Manual</code></pre></li>
+   <li>Create the lab config (port 1884, no password):<pre><code>New-Item -ItemType Directory -Force D:\mqtt-test
+Set-Content -Path D:\mqtt-test\test.conf -Value "listener 1884","allow_anonymous true" -Encoding ascii</code></pre></li>
+   <li>Open the port in the firewall so the HMI can reach the PC:<pre><code>New-NetFirewallRule -DisplayName "MQTT 1884" -Direction Inbound -Protocol TCP -LocalPort 1884 -Action Allow</code></pre></li>
+   <li>Start the broker. <b>Do this every session</b> and leave the window open:<pre><code>&amp; "C:\Program Files\mosquitto\mosquitto.exe" -c D:\mqtt-test\test.conf -v</code></pre><button class="cp" data-c='&amp; "C:\Program Files\mosquitto\mosquitto.exe" -c D:\mqtt-test\test.conf -v'>Copy start command</button> It should end with <code>mosquitto version 2.1.4 running</code>.</li>
+  </ol>
+ </div>
+
+ <div class="sec">
+  <h2>Baseline project</h2>
+  <p class="lead">Every test starts from this setup, and its “Afterwards” step brings you back to it.</p>
+  <div class="scroll"><table class="tb stack"><thead><tr><th>Where</th><th>Setting</th></tr></thead><tbody>
+   <tr><td data-l="Where">Tags (protocol Variables)</td><td data-l="Setting"><code>Setpoint</code> and <code>Temp</code> (unsignedInt) in tag group <b>MQTT_Test</b>. Diagnostic tags <code>MQTT_Status</code>, <code>MQTT_MsgSent</code>, <code>MQTT_MsgRecv</code>, <code>MQTT_QueueLen</code>, <code>MQTT_QueueSize</code>, <code>MQTT_LastError</code> (string 256) and boolean <code>MQTT_Enable</code> are <b>not</b> in MQTT_Test, so they are never published.</td></tr>
+   <tr><td data-l="Where">Page</td><td data-l="Setting">Numeric fields for the diagnostic tags, a Text field for Last error, writable fields for SP and Tem, an ON/OFF button for MQTT_Enable.</td></tr>
+   <tr><td data-l="Where">Features</td><td data-l="Setting">Enable MQTT interface ticked. Enable alarms unticked.</td></tr>
+   <tr><td data-l="Where">Tags configuration</td><td data-l="Setting">Default push policy OnChange. Row 1 (All) Enable unticked. Row 2 MQTT_Test: Enable ✓, QoS 0, Retain ✗, Persistence ✗, Publish ✓, Subscribe ✓, Policy empty.</td></tr>
+   <tr><td data-l="Where">Tag interface</td><td data-l="Setting">Each field attached to its tag; Enable → MQTT_Enable.</td></tr>
+   <tr><td data-l="Where">Settings / Broker</td><td data-l="Setting">Max pending 100, Storage Flash, Generic MQTT broker, Broker address <code>&lt;PC IP&gt;:1884</code>, Client ID <code>hmi01</code>, no username, Keep-alive 20, Use clean session ✗, Use legacy ✗, Enable TLS ✗.</td></tr>
+   <tr><td data-l="Where">Tabs</td><td data-l="Setting">All defaults (press Reset if unsure). JSON format on, Message aggregation off.</td></tr>
+  </tbody></table></div>
+  <div class="note"><b>After every download</b> the MQTT_Enable tag starts at 0, so MQTT is OFF. Tap <b>ON/OFF</b> on the HMI until it is green and Status shows 1.</div>
+ </div>
+
+ <div class="sec">
+  <h2>MQTTX in two minutes</h2>
+  <div class="scroll"><table class="tb stack"><thead><tr><th>Part</th><th>Where</th><th>Use</th></tr></thead><tbody>
+   <tr><td data-l="Part">New Connection</td><td data-l="Where">“+” next to Connections</td><td data-l="Use">Name <code>Local</code>, Host <code>mqtt://</code> <code>127.0.0.1</code>, Port <code>1884</code>. Leave Client ID automatic. Click <b>Connect</b> (top right). Username, Password, SSL/TLS and Advanced (MQTT version, Clean Session, Keep Alive) are also here.</td></tr>
+   <tr><td data-l="Part">Connect / disconnect</td><td data-l="Where">Red power icon, top right</td><td data-l="Use">Disconnect and reconnect (used in the Retain tests).</td></tr>
+   <tr><td data-l="Part">Edit connection</td><td data-l="Where">Pencil icon</td><td data-l="Use">Change port, username, password, TLS files.</td></tr>
+   <tr><td data-l="Part">Clear history</td><td data-l="Where">Broom icon, or ⋯ → Clear History</td><td data-l="Use">Empty the message list before each test.</td></tr>
+   <tr><td data-l="Part">New Subscription</td><td data-l="Where">Green button in the middle column</td><td data-l="Use">Topic <code>#</code> (means every topic), QoS 2, Confirm. Keep it for all tests.</td></tr>
+   <tr><td data-l="Part">Message list</td><td data-l="Where">Right side</td><td data-l="Use">Each message shows Topic, QoS, payload and the time it arrived. Left, white = received. Right, green = sent by you. Filter with All / Received / Published.</td></tr>
+   <tr><td data-l="Part">View format</td><td data-l="Where">Dropdown above the list (Plaintext)</td><td data-l="Use">Choose JSON to see payloads formatted.</td></tr>
+   <tr><td data-l="Part">Publish box</td><td data-l="Where">Bottom</td><td data-l="Use">Payload format (JSON / Plaintext), QoS, <b>Retain</b> toggle, Meta (MQTT 5 extras, ignore), the <b>Topic</b> field, the payload editor, and the send button (paper plane, bottom right).</td></tr>
+  </tbody></table></div>
+ </div>
+
+ <div class="sec">
+  <h2>Reading the Mosquitto log</h2>
+  <div class="scroll"><table class="tb stack"><thead><tr><th>Log line</th><th>Meaning</th></tr></thead><tbody>
+   <tr><td data-l="Log line"><code>New client connected from 10.8.32.107 as hmi01 (p4, c0, k20)</code></td><td data-l="Meaning">The HMI logged in. <b>p</b> = protocol (p3 MQTT 3.1, p4 3.1.1, p5 5.0), <b>c</b> = clean session (1 on, 0 off), <b>k</b> = keep-alive seconds.</td></tr>
+   <tr><td data-l="Log line"><code>Will message specified ... myaccount/hmi01/will</code></td><td data-l="Meaning">The HMI gave the broker its Will.</td></tr>
+   <tr><td data-l="Log line"><code>Sending CONNACK to hmi01 (1, 0)</code></td><td data-l="Meaning">First number 1 = the broker kept an old session. Second number 0 = accepted, 5 = not authorised.</td></tr>
+   <tr><td data-l="Log line"><code>Received PUBLISH from hmi01 (d0, q0, r0, m0, 'topic', ... (36 bytes))</code></td><td data-l="Meaning">The HMI sent a message. <b>q</b> = QoS, <b>r</b> = retain (1 = retained), <b>d</b> = duplicate, <b>m</b> = message number.</td></tr>
+   <tr><td data-l="Log line"><code>Sending PUBLISH to mqttx_... / to hmi01</code></td><td data-l="Meaning">The broker delivers that message to a subscriber.</td></tr>
+   <tr><td data-l="Log line"><code>Received SUBSCRIBE from hmi01 ... (QoS 0)</code></td><td data-l="Meaning">The HMI subscribes to a topic (for remote writes).</td></tr>
+   <tr><td data-l="Log line"><code>PUBACK</code> / <code>PUBREC PUBREL PUBCOMP</code></td><td data-l="Meaning">QoS 1 confirmation / QoS 2 four-step handshake.</td></tr>
+   <tr><td data-l="Log line"><code>Received PINGREQ</code> / <code>Sending PINGRESP</code></td><td data-l="Meaning">Keep-alive ping while there is no other traffic.</td></tr>
+   <tr><td data-l="Log line"><code>disconnected: exceeded timeout</code></td><td data-l="Meaning">No ping for 1.5 × keep-alive: the broker gives up and publishes the Will.</td></tr>
+   <tr><td data-l="Log line"><code>disconnected: connection closed by client</code></td><td data-l="Meaning">The client dropped the connection without a DISCONNECT, so the Will is published.</td></tr>
+   <tr><td data-l="Log line"><code>disconnected: session taken over</code></td><td data-l="Meaning">Another connection arrived with the same Client ID.</td></tr>
+   <tr><td data-l="Log line"><code>Only one usage of each socket address</code></td><td data-l="Meaning">The port is already in use; another broker is running.</td></tr>
+  </tbody></table></div>
+ </div>
+
+ <div class="sec">
+  <h2>What JMobile sends</h2>
+  <div class="scroll"><table class="tb stack"><thead><tr><th>Message</th><th>Default topic</th><th>Payload</th></tr></thead><tbody>
+   <tr><td data-l="Message">Birth</td><td data-l="Default topic"><code>myaccount/hmi01/birth</code></td><td data-l="Payload"><code>{ "ts": "2026-12-06T10:09:31.285Z" }</code></td></tr>
+   <tr><td data-l="Message">Will</td><td data-l="Default topic"><code>myaccount/hmi01/will</code></td><td data-l="Payload"><code>{ "ts": "..." }</code>: the time the panel connected, not when it died</td></tr>
+   <tr><td data-l="Message">Tag value</td><td data-l="Default topic"><code>myaccount/MQTT_Test/data/Setpoint</code></td><td data-l="Payload"><code>{"tag": "Setpoint", "v": {"v": 25, "ts": "...Z", "q": 192}}</code>: v = value, ts = time of the last change in UTC, q 192 = GOOD quality</td></tr>
+  </tbody></table></div>
+  <p>The panel also subscribes to its own data topics (that is the default Data (Sub) topic), so every value it sends comes back to it. That is why Messages received goes up even when nobody writes.</p>
+ </div>
+
+ <div class="sec">
+  <h2>How to run a test</h2>
+  <ol class="steps">
+   <li>Read the test’s <b>Focus</b>, <b>Options used</b> and <b>How it works</b>.</li>
+   <li>Do the <b>JMobile Studio</b> steps and download. Tap ON on the HMI.</li>
+   <li>Do the <b>MQTTX</b> steps (usually: clear history).</li>
+   <li>Do the <b>HMI</b> steps.</li>
+   <li>Look at each place under <b>Check</b> and compare with <b>Expected</b>.</li>
+   <li>Click <b>Pass</b>, <b>Fail</b> or <b>Skip</b> and write what you saw in the notes.</li>
+   <li>Do the <b>Afterwards</b> steps to get back to the baseline.</li>
+  </ol>
+  <div class="note">Tests marked <span class="tag" style="margin:0">expected, not in manual</span> describe behaviour the manual doesn’t state. Record what really happens; a different result is a finding, not your mistake.</div>
+ </div>
+
+ <div class="sec">
+  <h2>Extra setup for later sections</h2>
+  <h3>Alarms (tests D1–D3, K5)</h3>
+  <ol class="steps">
+   <li>Project View → Alarms: add alarm <b>SP_High</b> on tag Setpoint, triggered when Setpoint &gt; 80 (a limit-type alarm), acknowledge required, alarm group <b>MQTT_Alarms</b>. Fill Description and Severity so K5 has something to show.</li>
+   <li>Add alarm <b>Temp_High</b> on Temp &gt; 80 in a second group <b>Other_Alarms</b>.</li>
+   <li>Add an Alarm widget to the page so you can acknowledge alarms.</li>
+  </ol>
+  <h3>Password broker (F1)</h3>
+  <ol class="steps">
+   <li>Create a user (it asks for the password twice):<pre><code>&amp; "C:\Program Files\mosquitto\mosquitto_passwd.exe" -c D:\mqtt-test\passwd hmiuser</code></pre></li>
+   <li>Create the config and start Mosquitto with it (Ctrl+C the normal one first):<pre><code>Set-Content -Path D:\mqtt-test\auth.conf -Value "listener 1884","allow_anonymous false","password_file D:/mqtt-test/passwd" -Encoding ascii
+&amp; "C:\Program Files\mosquitto\mosquitto.exe" -c D:\mqtt-test\auth.conf -v</code></pre></li>
+  </ol>
+  <h3>TLS broker (F2–F5)</h3>
+  <ol class="steps">
+   <li>Make certificates in WSL (<code>wsl</code> in PowerShell). Use your PC’s IP in place of 10.8.32.133:<pre><code>mkdir -p /mnt/d/mqtt-certs &amp;&amp; cd /mnt/d/mqtt-certs
+openssl req -x509 -new -nodes -newkey rsa:2048 -keyout ca.key -out ca.crt -days 3650 -subj "/CN=MQTT Test CA"
+openssl req -new -nodes -newkey rsa:2048 -keyout server.key -out server.csr -subj "/CN=10.8.32.133"
+openssl x509 -req -in server.csr -CA ca.crt -CAkey ca.key -CAcreateserial -out server.crt -days 3650 -extfile &lt;(printf "subjectAltName=IP:10.8.32.133")
+openssl req -new -nodes -newkey rsa:2048 -keyout client.key -out client.csr -subj "/CN=hmi01"
+openssl x509 -req -in client.csr -CA ca.crt -CAkey ca.key -CAcreateserial -out client.crt -days 3650
+openssl req -new -nodes -newkey rsa:2048 -keyout server-localhost.key -out server-localhost.csr -subj "/CN=localhost"
+openssl x509 -req -in server-localhost.csr -CA ca.crt -CAkey ca.key -CAcreateserial -out server-localhost.crt -days 3650</code></pre>If the HMI rejects client.key, convert it: <code>openssl pkey -in client.key -out client-rsa.key -traditional</code></li>
+   <li>Open port 8883 and create the TLS config (back in Administrator PowerShell):<pre><code>New-NetFirewallRule -DisplayName "MQTT 8883" -Direction Inbound -Protocol TCP -LocalPort 8883 -Action Allow
+Set-Content -Path D:\mqtt-test\tls.conf -Value "listener 8883","cafile D:/mqtt-certs/ca.crt","certfile D:/mqtt-certs/server.crt","keyfile D:/mqtt-certs/server.key","require_certificate true","tls_version tlsv1.2","allow_anonymous true" -Encoding ascii
+&amp; "C:\Program Files\mosquitto\mosquitto.exe" -c D:\mqtt-test\tls.conf -v</code></pre></li>
+   <li>For F4, make <code>tls-localhost.conf</code> the same way but with <code>server-localhost.crt</code> and <code>server-localhost.key</code>.</li>
+  </ol>
+ </div>
+</div>
+
+<!-- ================= OPTION MAP ================= -->
+<div id="v-map" hidden>
+ <p class="lead">Every option on the MQTT Interface screen in JMobile Studio, in screen order: what it does, how to test it, how to verify it, and the test that covers it. Click a test ID to open that test. Green and red IDs are already done.</p>
+ <div id="map"></div>
+</div>
+
+<!-- ================= TESTS ================= -->
+<div id="v-tests">
+ <div class="find" style="border-left:4px solid var(--blue)">
+  <h3>Start the broker (every session)</h3>
+  <p style="margin:0 0 6px">In <b>PowerShell as Administrator</b> (Start → type PowerShell → right-click → Run as administrator):</p>
+  <pre><code>&amp; "C:\Program Files\mosquitto\mosquitto.exe" -c D:\mqtt-test\test.conf -v</code></pre>
+  <button class="cp" data-c='&amp; "C:\Program Files\mosquitto\mosquitto.exe" -c D:\mqtt-test\test.conf -v'>Copy command</button>
+  <p style="margin:10px 0 0">It must end with <code>mosquitto version 2.1.4 running</code>. Leave the window open: minimise it, don’t close it. <b>If you closed it by accident:</b> run the command again, click the power icon in MQTTX to reconnect, and check Status = 1 on the HMI (tap ON/OFF off and on if not). If you see <code>Only one usage of each socket address</code>, another broker is using the port: run <code>Stop-Service mosquitto</code> and try again.</p>
+ </div>
+ <div class="find">
+  <h3>Findings so far (6 Dec 2026, HMIServer 4.99 build 8239)</h3>
+  <ul>
+   <li><span class="bug">Bug:</span> Deadband is ignored. An OnChange policy with Deadband 5 still publishes every +2 change (B4).</li>
+   <li><span class="bug">Bug:</span> Setting the Enable tag to 0 closes the connection without an MQTT DISCONNECT, so the broker publishes the Will as if the panel had died (E2).</li>
+   <li>The default data topic <code>myaccount/&lt;TagGroup&gt;/data/&lt;TagName&gt;</code> has no Client ID, so two panels with the same group publish to the same topic (fix: K3).</li>
+   <li><b>ts</b> is the time of the last change, not the send time. The Will’s ts is the connect time.</li>
+   <li>The panel gets its own values back, because Data (Sub) uses the Data (Pub) topics. The Birth is sent at every connection. Counters restart at each connection.</li>
+  </ul>
+  <h3>Re-verify later</h3>
+  <ul>
+   <li><b>B4 Deadband:</b> SP 50, 52, 56, 58 → expected 50 and 56 only. Also check exactly +5 (50 then 55).</li>
+   <li><b>E2:</b> Enable = 0 should not publish the Will.</li>
+   <li><b>B2:</b> re-enter the current SP value; no message expected.</li>
+  </ul>
+  <h3>Not covered</h3>
+  <ul>
+   <li>Broker types other than Generic (Azure, AWS, IBM BlueMix, EXOSITE Murano, Sparkplug B): each needs a cloud account or a licence.</li>
+   <li>The On edge trigger: this build’s Policy manager offers only Timer and On change.</li>
+  </ul>
+ </div>
+ <div id="list"></div>
+ <p id="empty" hidden>No tests match this filter.</p>
+</div>
+
+ </div>
+</main>
+
+<footer class="band">
+ <div class="wrap">Based on the JMobile v4.07 MQTT Interface page: <a href="https://doc.exorint.net/jmobile/v4.07/en/Content/Manual/MQTT%20Client.htm">manual</a>, and on tests with HMIServer 4.99 build 8239.</div>
+</footer>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="tests.js"></script>
+<script src="map.js"></script>
+<script>
+{
+const P=window.PHASES||[],T=window.TESTS||[],M=window.MAP||[],H=window.MAPH||[];
+const KEY="jm-mqtt-checklist-v1";
+let S={r:{},m:{}};
+try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+if(!S.seeded){T.forEach(t=>{if(t.obs&&(!S.r[t.id]||!S.r[t.id].s))S.r[t.id]=Object.assign(S.r[t.id]||{},{s:t.obs[0],at:"2026-12-06"})});S.seeded=1;save()}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=s=>esc(s).replace(/`([^`]+)`/g,"<code>$1</code>");
+const st=id=>(S.r[id]&&S.r[id].s)||"none";
+const $=s=>document.querySelector(s);
+let filter="all";
+$("#of").textContent=` / ${T.length} done`;
+
+const ol=(a)=>a&&a.length?`<ol class="steps">${a.map(x=>`<li>${fmt(x)}</li>`).join("")}</ol>`:"";
+const sec=(title,a)=>a&&a.length?`<h4>${title}</h4>${ol(a)}`:"";
+const card=t=>`<article class="t" id="t-${t.id}" data-id="${t.id}">
+ <div class="th"><span class="id">${t.id}</span>
+  <div><div class="nm">${esc(t.n)}${t.exp?'<span class="tag">expected, not in manual</span>':""}</div><div class="fo">Focus: ${fmt(t.f)}</div></div>
+  <div class="res" role="group" aria-label="Result for ${t.id}"><button data-v="pass" aria-pressed="false">Pass</button><button data-v="fail" aria-pressed="false">Fail</button><button data-v="skip" aria-pressed="false">Skip</button></div>
+ </div>
+ <details class="g" id="g-${t.id}"><summary>Full guide: options, how it works, steps and checks</summary>
+  <div class="gb">
+   <div>
+    <h4>Options used</h4><div class="opts">${t.o.map(o=>`<span>${fmt(o)}</span>`).join("")}</div>
+    <h4>How it works</h4><p>${fmt(t.w)}</p>
+    <h4>Why it matters</h4><p>${fmt(t.i)}</p>
+   </div>
+   <div>
+    ${sec("1. In JMobile Studio",t.s)}${sec("2. In MQTTX",t.x)}${sec("3. On the HMI",t.h)}
+    <h4>Check</h4><div class="where">${t.c.map(c=>`<b>${esc(c[0])}</b><span>${fmt(c[1])}</span>`).join("")}</div>
+    <div class="exp"><b>Expected:</b> ${fmt(t.e)}</div>
+    ${t.r&&t.r.length?`<div class="rest"><b>Afterwards:</b> ${t.r.map(fmt).join(" ")}</div>`:""}
+   </div>
+  </div>
+ </details>
+ ${t.obs?`<div class="obs${t.obs[0]==="fail"?" bad":""}"><b>Observed 6 Dec:</b> ${fmt(t.obs[1])}</div>`:""}
+ <div class="foot"><textarea id="n-${t.id}" rows="1" placeholder="Notes: what you saw"></textarea><div class="when" id="w-${t.id}"></div></div>
+</article>`;
+
+$("#list").innerHTML=P.map(ph=>{const rows=T.filter(t=>t.id[0]===ph.p);return `<section id="ph-${ph.p}"><h2 class="phase">${ph.p}. ${esc(ph.t)}</h2><p>${esc(ph.n)} ${rows.length} tests.</p>${rows.map(card).join("")}</section>`}).join("");
+
+const order=P.flatMap(ph=>T.filter(t=>t.id[0]===ph.p));
+$("#strip").innerHTML=order.map(t=>`<button class="cell" data-j="${t.id}" title="${t.id} ${esc(t.n)}">${t.id}</button>`).join("");
+
+$("#map").innerHTML=M.map(g=>{const h=g.h||H;return `<div class="mg"><h2>${esc(g.g)}</h2><p style="color:var(--mute);margin:0 0 10px">${esc(g.n)}</p><div class="scroll"><table class="tb mtab stack"><thead><tr>${h.map(x=>`<th>${esc(x)}</th>`).join("")}</tr></thead><tbody>`+
+ g.r.map(r=>`<tr>${r.map((c,i)=>i===4?`<td data-l="${esc(h[i])}">${c==="-"?"-":c.split(" ").map(id=>{const m=id.match(/^([A-Z])(\d+)-[A-Z]?(\d+)$/);const ids=m?Array.from({length:+m[3]-+m[2]+1},(_,k)=>m[1]+(+m[2]+k)):[id];return ids.map(x=>`<button class="jump" data-j="${esc(x)}">${esc(x)}</button>`).join("")}).join("")}</td>`:`<td data-l="${esc(h[i])}">${i===0&&c.startsWith("$")?`<code>${esc(c)}</code>`:esc(c)}</td>`).join("")}</tr>`).join("")+`</tbody></table></div></div>`}).join("");
+
+const render=()=>{
+ const c={pass:0,fail:0,skip:0,none:0};
+ T.forEach(t=>{
+  const s=st(t.id);c[s]++;
+  const row=$("#t-"+t.id);
+  row.querySelectorAll(".res button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===s));
+  const r=S.r[t.id];
+  $("#w-"+t.id).textContent=r&&r.at&&s!=="none"?`Marked ${s} at ${r.at}`:"";
+  row.hidden=!(filter==="all"||filter===s);
+  $(`.cell[data-j="${t.id}"]`).dataset.s=s;
+ });
+ document.querySelectorAll(".jump").forEach(j=>j.dataset.s=st(j.dataset.j));
+ $("#done").firstChild.nodeValue=c.pass+c.fail+c.skip;
+ $("#c-pass").textContent=c.pass;$("#c-fail").textContent=c.fail;$("#c-skip").textContent=c.skip;
+ document.querySelectorAll("#list section").forEach(sec=>{sec.hidden=![...sec.querySelectorAll(".t")].some(r=>!r.hidden)});
+ $("#empty").hidden=T.some(t=>!$("#t-"+t.id).hidden);
+};
+
+const stamp=()=>{const d=new Date(),z=n=>String(n).padStart(2,"0");return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`};
+
+T.forEach(t=>{
+ const ta=$("#n-"+t.id);
+ ta.value=(S.r[t.id]&&S.r[t.id].n)||"";
+ ta.addEventListener("input",()=>{S.r[t.id]=Object.assign(S.r[t.id]||{},{n:ta.value});save()});
+ if(st(t.id)==="none"&&!S.firstOpen){$("#g-"+t.id).open=true;S.firstOpen=t.id}
+});
+delete S.firstOpen;
+
+$("#list").addEventListener("click",e=>{
+ const b=e.target.closest(".res button");if(!b)return;
+ const id=b.closest(".t").dataset.id,r=S.r[id]||{};
+ if(r.s===b.dataset.v){delete r.s;delete r.at}else{r.s=b.dataset.v;r.at=stamp()}
+ S.r[id]=r;save();render();
+});
+
+const views=["start","map","tests"];
+const setView=v=>{views.forEach(x=>$("#v-"+x).hidden=x!==v);document.querySelectorAll(".vw").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===v));document.querySelectorAll(".fl").forEach(b=>b.hidden=v!=="tests")};
+const go=v=>{setView(v);try{history.replaceState(null,"","#"+v)}catch(e){}};
+document.querySelectorAll(".vw").forEach(b=>b.addEventListener("click",()=>{go(b.dataset.v);window.scrollTo(0,0)}));
+window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(views.includes(h))setView(h)});
+
+const open=id=>{const row=$("#t-"+id);if(!row)return;go("tests");if(filter!=="all")setFilter("all");$("#g-"+id).open=true;row.scrollIntoView({block:"start"})};
+$("#strip").addEventListener("click",e=>{const b=e.target.closest(".cell");if(b)open(b.dataset.j)});
+$("#map").addEventListener("click",e=>{const b=e.target.closest(".jump");if(b)open(b.dataset.j)});
+
+const setFilter=f=>{filter=f;document.querySelectorAll(".fl[data-f]").forEach(c=>c.setAttribute("aria-pressed",c.dataset.f===f));render()};
+document.querySelectorAll(".fl[data-f]").forEach(c=>c.addEventListener("click",()=>setFilter(c.dataset.f)));
+let allOpen=false;
+$("#expand").addEventListener("click",()=>{allOpen=!allOpen;document.querySelectorAll("details.g").forEach(d=>d.open=allOpen);$("#expand").textContent=allOpen?"Close all":"Open all"});
+
+document.querySelectorAll("[data-m]").forEach(i=>{
+ const k=i.dataset.m;
+ if(S.m[k]!=null)i.value=S.m[k];else if(k==="date")i.value=stamp().slice(0,10);
+ i.addEventListener("input",()=>{S.m[k]=i.value;save()});
+});
+
+const toast=m=>{const el=$("#toast");el.textContent=m;el.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>el.classList.remove("on"),1800)};
+const copy=async txt=>{try{await navigator.clipboard.writeText(txt);toast("Copied")}catch(e){toast("Copy was blocked by the browser")}};
+$("#copy").addEventListener("click",()=>{
+ const v=k=>document.querySelector(`[data-m="${k}"]`).value||"-";
+ const c={pass:0,fail:0,skip:0,none:0};T.forEach(t=>c[st(t.id)]++);
+ let out=`JMobile MQTT test report\nTester: ${v("tester")}   Date: ${v("date")}\nHMI: ${v("hmi")}   JMobile: ${v("jm")}   Broker: ${v("ip")}   Client ID: ${v("cid")}\nPassed ${c.pass}, Failed ${c.fail}, Skipped ${c.skip}, Not run ${c.none} (of ${T.length})\n`;
+ P.forEach(ph=>{out+=`\n${ph.p}. ${ph.t}\n`;T.filter(t=>t.id[0]===ph.p).forEach(t=>{const r=S.r[t.id]||{};out+=`  ${t.id.padEnd(4)} ${(r.s||"not run").toUpperCase().padEnd(8)} ${t.n}${r.n?"  | "+r.n.replace(/\s+/g," "):""}\n`})});
+ copy(out);
+});
+document.querySelectorAll(".cp").forEach(b=>b.addEventListener("click",()=>copy(b.dataset.c)));
+
+const rs=$("#reset");let armed=0;
+rs.addEventListener("click",()=>{
+ if(!armed){armed=1;rs.textContent="Click again to clear all";setTimeout(()=>{armed=0;rs.textContent="Reset all"},3000);return}
+ armed=0;rs.textContent="Reset all";S.r={};save();T.forEach(t=>$("#n-"+t.id).value="");render();toast("All results cleared");
+});
+
+const h0=location.hash.slice(1);
+setView(views.includes(h0)?h0:"tests");
+render();
+}
+</script>
+</body>
+</html>
